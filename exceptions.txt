@@ -1,0 +1,17 @@
+# exceptions.txt - words that must NEVER be switched automatically.
+#
+#   * one word per line; "#" starts a comment; blank lines are ignored;
+#   * case does not matter, and "ё" is the same as "е";
+#   * a word is compared with the text AS IT APPEARS ON SCREEN when you typed it, so list
+#     "npm" (typed on the EN layout), not its Cyrillic lookalike "тзь";
+#   * punctuation stuck to either end of what you typed ("npm," or "(npm)") is ignored;
+#   * the file is reloaded automatically (and from the tray menu); no restart needed.
+#
+# Add your own: product names, usernames, abbreviations, anything the models keep "correcting".
+# The pure IT terms the models already know (docker, nginx, yaml, sudo, ...) are not needed here.
+
+# --- seeded: tools / names whose spelling looks "Russian" to a character model ---
+npm
+pnpm
+kubectl
+github

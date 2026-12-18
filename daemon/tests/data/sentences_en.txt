@@ -1,0 +1,62 @@
+# One sentence per line, plain English as a person would type it. Used by tests/typing_sim.rs.
+# Lines starting with # are ignored. Keep punctuation to , . ? !
+Hello, how are you doing today?
+I'm going to the store, do you need anything?
+Please send me the report by Friday.
+It's a beautiful morning and the sun is shining.
+We should talk about the project before the meeting.
+Thank you very much for your help yesterday.
+Can you check the logs on the server and tell me what happened?
+The weather is nice, so let's have lunch outside.
+My brother lives in Dubai and works at a big company.
+I don't know what to say, honestly.
+She said that the package will arrive tomorrow afternoon.
+Would you like some coffee or tea with your breakfast?
+The new version of the application is faster and more stable.
+Remember to turn off the lights when you leave the office.
+They have been working on this problem for three weeks.
+What time does the train to the airport leave?
+I think we need a better plan for the next quarter.
+Let me know if you have any questions about the invoice.
+The kids are playing in the garden with their friends.
+Our team finished the migration last night without any errors.
+Could you please restart the router and try again?
+He didn't answer the phone because he was driving.
+This is the best pizza I have ever eaten in my life.
+We are looking for a reliable partner in the Gulf region.
+Don't forget to bring your passport and the signed documents.
+The meeting was moved to Tuesday at ten in the morning.
+I can't open the file, it says access denied.
+Everything looks good, you can deploy it to production.
+The company announced a new office in Riyadh this year.
+Please update the password policy and notify all employees.
+How much does it cost to rent a car for a week?
+I have to finish this email before the end of the day.
+There is a problem with the printer on the second floor.
+She was reading a book while waiting for the doctor.
+We will discuss the budget with the finance department.
+Are you coming to the party on Saturday night?
+The server is down again, I will call the provider.
+That sounds like a great idea, let's try it.
+Windows updates install automatically every night.
+My laptop is very slow, maybe it needs more memory.
+They asked us to submit the application before the deadline.
+I've never seen such a huge storm in this city.
+The customer wants a discount, but we cannot give it.
+Open the settings, then choose the network adapter.
+Good morning everyone, welcome to the weekly call.
+She bought flowers for her mother and a gift for her father.
+What's the status of the ticket from yesterday?
+We need to renew the domain names before they expire.
+Turn left at the next corner and go straight ahead.
+The doctor told him to drink more water and sleep well.
+It is important to keep a backup of every database.
+I'll be there in ten minutes, wait for me downstairs.
+Our flight was delayed because of the heavy fog.
+Please read the instructions carefully before you start.
+The children love their new school and their teachers.
+You should ask the manager about the vacation days.
+He promised to call back later this evening.
+This keyboard is comfortable, but the keys are too loud.
+We have enough time to finish everything before dinner.
+The train was crowded, so we stood the whole way home.

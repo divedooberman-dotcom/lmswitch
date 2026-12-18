@@ -1,0 +1,6 @@
+# Training pipeline only - the daemon itself has no Python or ML runtime.
+# CPU build of PyTorch is plenty: both models together train in ~20 minutes on a laptop CPU.
+#   python -m venv .venv && .venv\Scripts\pip install --index-url https://download.pytorch.org/whl/cpu torch
+#   .venv\Scripts\pip install numpy
+torch>=2.2
+numpy>=1.26

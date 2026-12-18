@@ -1,0 +1,74 @@
+# English contractions with approximate corpus counts ("word count").
+#
+# Why this file exists: the OpenSubtitles frequency list is tokenised at apostrophes
+# ("don't" -> "don" + "'t"), so whole contractions never appear in it and a model trained on
+# it finds "it's", "don't", "i'm" very surprising - and the daemon would "fix" them into
+# Cyrillic gibberish. The counts below are reconstructed from that very list:
+#   * n't family: the count of the stem ("don" 4.16M -> "don't"); "can't" is what is left of
+#     the 't tokens (9.6M) after all the stems were taken out;
+#   * 's 're 'll 've 'd 'm: the suffix totals ('s 14.3M, 'm 4.4M, 're 4.1M, 'll 2.9M, 've 2.0M,
+#     'd 1.1M) split between the pronouns by rough conversational frequency.
+# Only the ranking matters (training weights are count**0.5), so the estimates need not be exact.
+don't 4158644
+didn't 1100643
+isn't 429536
+doesn't 471037
+wasn't 312240
+wouldn't 288422
+haven't 258463
+couldn't 233368
+aren't 178286
+shouldn't 117029
+weren't 88427
+hasn't 70449
+hadn't 44545
+won't 571621
+ain't 166551
+can't 1100000
+mustn't 20000
+needn't 8000
+i'm 4300000
+you're 2300000
+we're 700000
+they're 700000
+what're 40000
+it's 3500000
+that's 2600000
+he's 1200000
+she's 600000
+what's 1200000
+there's 800000
+here's 400000
+who's 350000
+where's 250000
+how's 200000
+let's 1700000
+i'll 1100000
+you'll 500000
+it'll 350000
+we'll 400000
+he'll 150000
+she'll 100000
+they'll 150000
+that'll 80000
+there'll 20000
+i've 800000
+you've 500000
+we've 250000
+they've 150000
+would've 100000
+could've 100000
+should've 70000
+who've 10000
+i'd 400000
+you'd 200000
+he'd 100000
+we'd 100000
+she'd 50000
+they'd 70000
+it'd 40000
+who'd 30000
+that'd 20000
+y'all 30000
+ma'am 60000
+o'clock 50000

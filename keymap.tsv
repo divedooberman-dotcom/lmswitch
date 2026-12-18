@@ -1,0 +1,54 @@
+# Physical-key table: US QWERTY <-> Russian ЙЦУКЕН, keyed by the key's PS/2 set-1 scancode.
+# Single source of truth for BOTH worlds:
+#   * train/keymap.py reads this file to build wrong-layout pairs;
+#   * daemon/src/keymap.rs has the same data as a const table, and
+#     daemon/tests/keymap_golden.rs fails if the two ever diverge.
+# Columns (TAB separated): scancode_hex  en  en_shift  ru  ru_shift
+# Add no spaces around the tabs: a space IS a valid cell value for nothing here.
+0x29	`	~	ё	Ё
+0x02	1	!	1	!
+0x03	2	@	2	"
+0x04	3	#	3	№
+0x05	4	$	4	;
+0x06	5	%	5	%
+0x07	6	^	6	:
+0x08	7	&	7	?
+0x09	8	*	8	*
+0x0A	9	(	9	(
+0x0B	0	)	0	)
+0x0C	-	_	-	_
+0x0D	=	+	=	+
+0x10	q	Q	й	Й
+0x11	w	W	ц	Ц
+0x12	e	E	у	У
+0x13	r	R	к	К
+0x14	t	T	е	Е
+0x15	y	Y	н	Н
+0x16	u	U	г	Г
+0x17	i	I	ш	Ш
+0x18	o	O	щ	Щ
+0x19	p	P	з	З
+0x1A	[	{	х	Х
+0x1B	]	}	ъ	Ъ
+0x2B	\	|	\	/
+0x1E	a	A	ф	Ф
+0x1F	s	S	ы	Ы
+0x20	d	D	в	В
+0x21	f	F	а	А
+0x22	g	G	п	П
+0x23	h	H	р	Р
+0x24	j	J	о	О
+0x25	k	K	л	Л
+0x26	l	L	д	Д
+0x27	;	:	ж	Ж
+0x28	'	"	э	Э
+0x2C	z	Z	я	Я
+0x2D	x	X	ч	Ч
+0x2E	c	C	с	С
+0x2F	v	V	м	М
+0x30	b	B	и	И
+0x31	n	N	т	Т
+0x32	m	M	ь	Ь
+0x33	,	<	б	Б
+0x34	.	>	ю	Ю
+0x35	/	?	.	,

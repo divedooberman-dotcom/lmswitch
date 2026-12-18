@@ -1,0 +1,30 @@
+{
+  "lang": "en",
+  "bytes": 33232,
+  "params": 30048,
+  "vocab": 41,
+  "config": {
+    "vocab_size": 41,
+    "hidden": 24,
+    "layers": 5,
+    "heads": 3,
+    "kv_heads": 3,
+    "head_dim": 8,
+    "inter": 48,
+    "rope_theta": 10000.0,
+    "rms_eps": 1e-05,
+    "max_len": 48
+  },
+  "fold_yo": true,
+  "ll_offset": -2.2824041707010063,
+  "val_loss_fp32": 2.2613558563225196,
+  "val_ll_fp32": -2.2824041707010063,
+  "val_ll_int8": -2.282708199526745,
+  "int8_mean_abs_drift": 0.009793788098068884,
+  "int8_max_abs_drift": 0.0938425064086914,
+  "steps": 6000,
+  "batch": 1024,
+  "pool": 2000000,
+  "alpha": 0.5,
+  "seconds": 951.9
+}

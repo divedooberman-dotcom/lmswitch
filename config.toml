@@ -1,0 +1,96 @@
+# lmswitch configuration.  Edit, then tray icon -> "Reload config && exceptions" (no restart needed).
+# Every key is optional; what you see here are the defaults. Unknown keys are reported at start-up.
+
+[general]
+# Start active (true) or paused (false).
+enabled = true
+
+# Words shorter than this (letters, not counting punctuation glued to the ends) are never switched.
+min_length = 3
+
+# How much more likely the *other* layout's reading must be before we switch:
+#     delta = LL(other layout) - LL(current layout)      (per-character log-likelihood, in nats)
+# and the word is switched when  delta > threshold + length_margin(letters).
+# Raise a threshold = fewer wrong switches, more missed ones.  Lower it = the opposite.
+# The numbers below come from  `python train/evaluate.py --write-meta`  (smallest thresholds that keep
+# the weighted false-switch rate on held-out words at <= 0.05%); the two per-direction values
+# override switch_threshold. Delete them to use one value for both directions.
+# length_margin() in daemon/src/decision.rs then adds +2.5 (3 letters) ... +0.6 (6-7) ... 0 (8+).
+switch_threshold = 0.25
+threshold_en_to_ru = -0.30     # text typed while the EN layout is active  ->  maybe Russian
+threshold_ru_to_en = 0.25      # text typed while the RU layout is active  ->  maybe English
+
+# Also check the word when Enter is pressed (default: only on Space).
+trigger_on_enter = false
+
+# Replace wrong-layout words automatically on Space. Set false to convert only with the hotkeys
+# (the same switch is in the tray menu: "Auto-correct on Space"). It does not change how a word is judged.
+auto_correct = true
+
+[hotkeys]
+# Manual override. Pressing it
+#   * while you are in the middle of a word : converts that word to the other layout;
+#   * right after a word + Space             : converts that word again (toggle) - so it also
+#                                              undoes an automatic switch.
+# Examples: "Pause", "Ctrl+Alt+Z", "ScrollLock", "F12", "none". Plain keys without modifiers
+# are the most reliable (modifiers held down are released while the text is retyped).
+manual_convert = "Pause"
+
+# Optional: pause/resume the daemon from the keyboard ("" = tray menu only).
+toggle_pause = ""
+
+# Actions on SELECTED text (same keys as Punto Switcher / LayoutFix). "none" turns one off.
+#   convert_selection  retype the selection on the other layout          (ghbdtn <-> привет)
+#   translit           Cyrillic <-> Latin transliteration                (привет <-> privet)
+#   cycle_case         lower -> UPPER -> Title Case -> lower
+#   paste_plain        paste the clipboard text without any formatting
+# A hotkey must differ from every other one, and a bare letter, digit or Space is refused
+# (it would swallow normal typing). Tray menu -> "Hotkeys..." edits all of these and saves them to
+# hotkeys.txt (next to this file); lines in hotkeys.txt override the values here.
+convert_selection = "Shift+Pause"
+translit = "Alt+ScrollLock"
+cycle_case = "Alt+Pause"
+paste_plain = "Ctrl+Alt+V"
+
+[feedback]
+# A soft two-note chime after every AUTOMATIC correction (not after hotkeys).
+sound = true
+
+[switching]
+# How the layout is changed after the word has been retyped:
+#   "message"         PostMessage(WM_INPUTLANGCHANGEREQUEST) to the focused window (default)
+#   "hotkey"          press layout_hotkey instead
+#   "message+hotkey"  try the message, and press layout_hotkey ~120 ms later if the layout did not change
+method = "message"
+# The Windows "switch input language" shortcut you use; only needed for the two hotkey modes.
+# (With exactly two layouts installed - EN-US and RU - one press always lands on the other one.)
+layout_hotkey = "Alt+Shift"
+
+[exclude]
+# Auto-switching is OFF while one of these programs has the keyboard focus.
+# Terminals / editors (where `ghbdtn`-like text is often real code) and password managers.
+processes = [
+  "WindowsTerminal.exe", "cmd.exe", "powershell.exe", "pwsh.exe",
+  "Code.exe", "KeePass.exe", "1Password.exe", "Bitwarden.exe",
+]
+
+[paths]
+# Words that must never be switched, one per line. Relative paths are relative to this file.
+# The file is re-read automatically within a couple of seconds of being saved.
+exceptions = "exceptions.txt"
+# Hotkeys saved by the tray's "Hotkeys..." dialog. Optional; overrides [hotkeys] above when present.
+hotkeys = "hotkeys.txt"
+# Folder with en.bin + ru.bin. Leave empty to use the models baked into lmswitch.exe.
+models_dir = ""
+
+[privacy]
+# Typed text is never written to disk. The one opt-in exception: when you press the manual hotkey
+# to UNDO an automatic switch, append the word to exceptions.txt so it is left alone next time.
+# That writes a word you typed to a file on disk, which is why it is off by default.
+learn_exceptions_on_undo = false
+
+[debug]
+# Open the debug console at start-up (also: tray menu -> "Debug mode (console)").
+# It prints, per finished word: length, layout, the two scores, delta and the verdict -
+# never the characters you typed, and nothing is written to a file.
+enabled = false

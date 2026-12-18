@@ -1,0 +1,95 @@
+{
+  "score": "LL = (sum log p(chars) + log p(<eos>)) / (n_chars + 1) - ll_offset;  delta = LL_alt - LL_cur",
+  "calibration": "centered",
+  "target_weighted_fpr": 0.0005,
+  "length_margin": {
+    "3": 2.5,
+    "4": 1.6,
+    "5": 1.3,
+    "6": 0.6,
+    "7": 0.6
+  },
+  "thresholds": {
+    "en_to_ru": -0.3,
+    "ru_to_en": 0.25,
+    "recommended_single": 0.25
+  },
+  "test_metrics": {
+    "en": {
+      "tau": -0.3,
+      "test_fpr_weighted": 0.0005126349640510416,
+      "test_recall_weighted": 0.9444397495071759,
+      "test_fpr_unweighted": 0.0012201792401228594,
+      "test_recall_unweighted": 0.9543972562137444
+    },
+    "ru": {
+      "tau": 0.25,
+      "test_fpr_weighted": 0.0006366874255699025,
+      "test_recall_weighted": 0.9253631157503052,
+      "test_fpr_unweighted": 0.0013972985561248254,
+      "test_recall_unweighted": 0.9430302520301258
+    }
+  },
+  "models": {
+    "en": {
+      "lang": "en",
+      "bytes": 33232,
+      "params": 30048,
+      "vocab": 41,
+      "config": {
+        "vocab_size": 41,
+        "hidden": 24,
+        "layers": 5,
+        "heads": 3,
+        "kv_heads": 3,
+        "head_dim": 8,
+        "inter": 48,
+        "rope_theta": 10000.0,
+        "rms_eps": 1e-05,
+        "max_len": 48
+      },
+      "fold_yo": true,
+      "ll_offset": -2.2824041707010063,
+      "val_loss_fp32": 2.2613558563225196,
+      "val_ll_fp32": -2.2824041707010063,
+      "val_ll_int8": -2.282708199526745,
+      "int8_mean_abs_drift": 0.009793788098068884,
+      "int8_max_abs_drift": 0.0938425064086914,
+      "steps": 6000,
+      "batch": 1024,
+      "pool": 2000000,
+      "alpha": 0.5,
+      "seconds": 951.9
+    },
+    "ru": {
+      "lang": "ru",
+      "bytes": 36444,
+      "params": 33048,
+      "vocab": 46,
+      "config": {
+        "vocab_size": 46,
+        "hidden": 24,
+        "layers": 5,
+        "heads": 3,
+        "kv_heads": 3,
+        "head_dim": 8,
+        "inter": 56,
+        "rope_theta": 10000.0,
+        "rms_eps": 1e-05,
+        "max_len": 48
+      },
+      "fold_yo": true,
+      "ll_offset": -2.131467240454926,
+      "val_loss_fp32": 2.0605369989406443,
+      "val_ll_fp32": -2.131467240454926,
+      "val_ll_int8": -2.1326531721296944,
+      "int8_mean_abs_drift": 0.010959294112201834,
+      "int8_max_abs_drift": 0.11151858738490539,
+      "steps": 5000,
+      "batch": 1024,
+      "pool": 2000000,
+      "alpha": 0.5,
+      "seconds": 1218.0
+    }
+  }
+}

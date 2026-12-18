@@ -1,0 +1,21 @@
+# Russian text with English IT terms, typed the way people really do it (each word on its own layout).
+Запусти docker и проверь логи nginx.
+Нужно обновить yaml файл и перезапустить сервис.
+Выполни sudo apt update на сервере.
+Я залил изменения на github, посмотри pull request.
+Установи пакеты через npm install и запусти сборку.
+Проверь статус подов командой kubectl get pods.
+Настрой ssh доступ для нового сотрудника.
+В конфиге есть ошибка, поправь json и сохрани.
+Мы переехали на cloud и теперь платим за storage отдельно.
+Открой браузер и зайди в admin панель.
+Скинь мне пароль от wifi в телеграм.
+Backup запускается каждую ночь, а restore пока не проверяли.
+Сервер на linux, база на postgres, кеш на redis.
+Добавь пользователя в группу admins и отправь ему invite.
+Почини проблему с vpn до обеда.
+Сделай commit и отправь в main ветку.
+Обнови windows на всех ноутбуках в офисе.
+Не забудь про firewall и антивирус.
+Скрипт на python падает с ошибкой timeout.
+Купи подписку на office и продли домен.

@@ -1,0 +1,17 @@
+# Config for the guided live test (scripts\manual-test.ps1) ONLY.
+#
+# The test window is hosted by powershell.exe, which the normal config excludes (terminals are off
+# limits by default), so with the normal config lmswitch would ignore every step. This file keeps the
+# password managers excluded and nothing else. Start the daemon like this:
+#
+#     lmswitch.exe --debug --config scripts\manual-test.config.toml
+#
+# Hotkeys changed in the dialog during the test go to manual-test.hotkeys.txt, not to your real
+# hotkeys.txt.
+
+[exclude]
+processes = ["KeePass.exe", "1Password.exe", "Bitwarden.exe"]
+
+[paths]
+exceptions = "manual-test.exceptions.txt"
+hotkeys = "manual-test.hotkeys.txt"

@@ -1,0 +1,12 @@
+daemon/target/
+train/.venv/
+train/__pycache__/
+*.pt
+# models/reference.json is committed on purpose: the Rust parity test needs it (regenerate with train/make_reference.py)
+dist/
+
+# written by the tray's Hotkeys dialog: personal settings
+hotkeys.txt
+
+scripts/manual-test.hotkeys.txt
+scripts/manual-test.exceptions.txt

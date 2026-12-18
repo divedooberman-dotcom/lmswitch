@@ -1,0 +1,20 @@
+# Lines typed on the EN layout that must NEVER be changed by the auto-switcher (URLs, passwords, commands, ids).
+https://github.com/user/repo
+user@example.com
+P@ssw0rd!
+192.168.0.1
+C:\Users\ruslan\Documents
+v1.2.3
+ssh -i key.pem root@10.0.0.1
+kubectl get pods -n kube-system
+docker run -d -p 8080:80 nginx
+git commit -m "fix typo"
+sudo apt update && sudo apt upgrade
+ghbdtn123
+xK9fQ2mZ
+iPhone15Pro
+snake_case_name
+camelCaseName
+2026-12-18
++971 50 123 4567
+INV-2026-0042

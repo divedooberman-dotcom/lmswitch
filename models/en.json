@@ -1,0 +1,32 @@
+{
+  "lang": "en",
+  "bytes": 33232,
+  "params": 30048,
+  "vocab": 41,
+  "config": {
+    "vocab_size": 41,
+    "hidden": 24,
+    "layers": 5,
+    "heads": 3,
+    "kv_heads": 3,
+    "head_dim": 8,
+    "inter": 48,
+    "rope_theta": 10000.0,
+    "rms_eps": 1e-05,
+    "max_len": 48
+  },
+  "fold_yo": true,
+  "ll_offset": -2.2824041707010063,
+  "ll_offset_source": "..\\models\\heldout\\en.json",
+  "trained_on_all_words": true,
+  "val_loss_fp32": 2.129634997336017,
+  "val_ll_fp32": -2.1151569720496535,
+  "val_ll_int8": -2.1153625441451847,
+  "int8_mean_abs_drift": 0.008843485257153949,
+  "int8_max_abs_drift": 0.11262811933244965,
+  "steps": 6000,
+  "batch": 1024,
+  "pool": 2000000,
+  "alpha": 0.5,
+  "seconds": 1395.4
+}
