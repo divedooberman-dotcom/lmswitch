@@ -74,6 +74,10 @@ struct Copying {
     deadline: Instant,
     seen: u32,
     seen_at: Instant,
+    /// Was the clipboard owner the program we asked at any moment while the copy arrived?
+    /// LayoutFix looks at the owner the instant the clipboard changes; a clipboard manager or
+    /// a sync tool may take it over a few milliseconds later, which must not count against the copy.
+    owner_was_target: bool,
 }
 
 enum Stage {
@@ -101,6 +105,7 @@ pub struct Job {
     owner: HWND,
     en: Option<HKL>,
     ru: Option<HKL>,
+    selection_blocked: Vec<String>,
 }
 
 pub struct Start {
@@ -112,6 +117,8 @@ pub struct Start {
     pub owner: HWND,
     pub en: Option<HKL>,
     pub ru: Option<HKL>,
+    /// Lower-case program names where selection actions must not run (config `selection_processes`).
+    pub selection_blocked: Vec<String>,
 }
 
 pub fn poll_interval_ms() -> u32 {
@@ -134,6 +141,7 @@ impl Job {
             owner: s.owner,
             en: s.en,
             ru: s.ru,
+            selection_blocked: s.selection_blocked,
         }
     }
 
@@ -154,8 +162,9 @@ impl Job {
     }
 
     /// Put the user's clipboard back, but only if it still holds the copy we caused.
-    fn restore(&self, saved: &clip::Saved, copy_seq: u32) {
-        if clip::sequence() == copy_seq && self.is_target_pid(clip::owner_pid()) {
+    fn restore(&self, saved: &clip::Saved, copy_seq: u32, owner_was_target: bool) {
+        // An unchanged sequence number means nobody wrote after the copy we accepted.
+        if clip::sequence() == copy_seq && (owner_was_target || self.is_target_pid(clip::owner_pid())) {
             clip::restore(self.owner, saved);
         }
     }
@@ -178,7 +187,7 @@ impl Job {
         if let Stage::WaitCopy(c) = std::mem::replace(&mut self.stage, Stage::Done) {
             let now = clip::sequence();
             if now != c.seq0 {
-                self.restore(&c.saved, now);
+                self.restore(&c.saved, now, c.owner_was_target);
             }
         }
         Next::Finished(ending, format!("{}: {why}", self.action.name()))
@@ -209,6 +218,9 @@ pub fn step(job: &mut Job) -> Next {
         }
         return match job.action {
             Action::PastePlain => paste_plain(job),
+            _ if embeds_terminal(job) => job.fail(
+                "not available in this program: it hosts a terminal where Ctrl+C would interrupt the running command (see [exclude] selection_processes)",
+            ),
             _ if in_terminal(job) => {
                 job.fail("not available in a console or terminal (Ctrl+C there would interrupt the running program)")
             }
@@ -221,12 +233,28 @@ pub fn step(job: &mut Job) -> Next {
     Next::Finished(Ending::Quiet, format!("{}: nothing to do", job.action.name()))
 }
 
+/// `name.exe #pid`, `none` or `unknown`: for the failure message.
+fn describe_pid(pid: u32) -> String {
+    if pid == 0 {
+        return "none".to_string();
+    }
+    let name = send::proc_info(pid).name;
+    if name.is_empty() { format!("unknown #{pid}") } else { format!("{name} #{pid}") }
+}
+
 fn pid_of(hwnd: HWND) -> u32 {
     let mut pid = 0u32;
     unsafe {
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
     }
     pid
+}
+
+/// Programs the user listed (by default the Electron apps with a built-in terminal): from outside, the
+/// terminal pane is an ordinary text box, so the only safe choice is to not press Ctrl+C there at all.
+fn embeds_terminal(job: &Job) -> bool {
+    let name = send::proc_info(job.focus.pid).name.to_ascii_lowercase();
+    !name.is_empty() && job.selection_blocked.contains(&name)
 }
 
 /// The selection actions copy with Ctrl+C. In a console that is the interrupt key (it would stop
@@ -354,7 +382,7 @@ fn start_selection(job: &mut Job) -> Next {
         return job.fail("Windows refused the copy");
     }
     let now = Instant::now();
-    job.stage = Stage::WaitCopy(Copying { saved, seq0, deadline: now + COPY_TIMEOUT, seen: seq0, seen_at: now });
+    job.stage = Stage::WaitCopy(Copying { saved, seq0, deadline: now + COPY_TIMEOUT, seen: seq0, seen_at: now, owner_was_target: false });
     Next::Again
 }
 
@@ -392,6 +420,8 @@ fn edit_directly(job: &mut Job) -> Next {
 }
 
 fn wait_copy(job: &mut Job) -> Next {
+    let owner_now = clip::owner_pid();
+    let owner_is_target = job.is_target_pid(owner_now);
     let Stage::WaitCopy(c) = &mut job.stage else { return Next::Again };
     let now = Instant::now();
     let seq = clip::sequence();
@@ -405,8 +435,10 @@ fn wait_copy(job: &mut Job) -> Next {
     if seq != c.seen {
         c.seen = seq;
         c.seen_at = now;
+        c.owner_was_target |= owner_is_target;
         return Next::Again;
     }
+    c.owner_was_target |= owner_is_target;
     if now.duration_since(c.seen_at) < COPY_SETTLE {
         return Next::Again;
     }
@@ -414,16 +446,24 @@ fn wait_copy(job: &mut Job) -> Next {
     let Stage::WaitCopy(c) = std::mem::replace(&mut job.stage, Stage::Done) else { return Next::Again };
 
     // The copy must come from the program we asked, not from something else that happened to write.
-    if !job.is_target_pid(clip::owner_pid()) {
+    let owner_ok = c.owner_was_target || job.is_target_pid(clip::owner_pid());
+    if !owner_ok {
         // We cannot tell our copy from somebody else's write, so we do not restore over it. Our Ctrl+C
         // may have replaced the clipboard with the selection; say so rather than pretend.
+        // Program names and process ids only - never any clipboard content.
         return Next::Finished(
             Ending::Failed,
-            format!("{}: the clipboard owner is not the program in focus; the clipboard is left as it is now", job.action.name()),
+            format!(
+                "{}: the clipboard owner ({}) is not the program in focus ({} / {}); the clipboard is left as it is now",
+                job.action.name(),
+                describe_pid(clip::owner_pid()),
+                describe_pid(job.focus_pid),
+                describe_pid(job.focus.pid)
+            ),
         );
     }
     let (ending, outcome) = convert_copied(job, copy_seq);
-    job.restore(&c.saved, copy_seq);
+    job.restore(&c.saved, copy_seq, c.owner_was_target);
     Next::Finished(ending, format!("{}: {outcome}", job.action.name()))
 }
 

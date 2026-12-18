@@ -103,3 +103,16 @@ fn integrity_levels_decide_injectability() {
     let own = send::own_integrity();
     assert!((LOW..=SYSTEM).contains(&own), "own integrity {own:#x}");
 }
+
+/// Opt-in: plays the chime out loud (0.2 s) and checks that Windows accepted it.
+/// `cargo test --test win_smoke -- --ignored chime --nocapture`
+#[test]
+#[ignore = "makes a sound"]
+fn chime_is_accepted_by_the_audio_device() {
+    use windows::core::PCWSTR;
+    use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
+    let wav = lmswitch::win::sound::chime_wav();
+    let ok = unsafe { PlaySoundW(PCWSTR(wav.as_ptr().cast()), None, SND_MEMORY | SND_SYNC | SND_NODEFAULT) };
+    eprintln!("PlaySoundW(sync) returned {}", ok.as_bool());
+    assert!(ok.as_bool(), "Windows refused to play the chime: no usable default playback device?");
+}

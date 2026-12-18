@@ -73,6 +73,11 @@ processes = [
   "WindowsTerminal.exe", "cmd.exe", "powershell.exe", "pwsh.exe",
   "Code.exe", "KeePass.exe", "1Password.exe", "Bitwarden.exe",
 ]
+# The selection hotkeys (convert / translit / case) copy the selection with Ctrl+C. In these programs
+# they never run: the program hosts a terminal pane that looks like an ordinary text box from outside,
+# and Ctrl+C there would interrupt the running command. Auto-correction and plain paste still work.
+# Remove a program from the list if you never use its terminal.
+selection_processes = ["claude.exe", "cursor.exe", "windsurf.exe"]
 
 [paths]
 # Words that must never be switched, one per line. Relative paths are relative to this file.

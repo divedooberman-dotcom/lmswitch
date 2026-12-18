@@ -89,6 +89,8 @@ $steps = @(
      hint = 'The chime plays only after an AUTOMATIC correction, not after a hotkey.' }
   @{ title = '(look) Hotkeys dialog'; layout = 'EN'; keys = 'tray menu -> Hotkeys...'; ask = 'Tray menu -> Hotkeys... Click "Cycle selection case", press Ctrl+Alt+K, Save. Does Ctrl+Alt+K now cycle case (try it here after Ctrl+A) and Alt+Pause no longer? Then open it again and press Defaults + Save. Back to normal?';
      hint = 'Saved hotkeys go to scripts\manual-test.hotkeys.txt (not your real hotkeys.txt). Duplicates and bare letters must be refused with a message.' }
+  @{ title = '(look) Start with Windows'; layout = 'EN'; keys = 'tray menu -> Start with Windows'; ask = 'Tray menu -> Start with Windows: tick it. Does Settings > Apps > Startup (or: reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v lmswitch) now list lmswitch? Untick it: is it gone again? Then tick it, open Task Manager > Startup apps, set lmswitch to Disabled and reopen the tray menu: the tick must be gone. (Leave it UNticked at the end if you started the daemon with the test config.)';
+     hint = 'The entry is a per-user Run value holding the full command line of this daemon. If a Task Scheduler task named lmswitch exists you get an explanation instead.' }
   @{ title = 'Auto-correct toggle'; layout = 'EN'; keys = 'tray: untick "Auto-correct on Space", then ghbdtn <Pause>'; expect = 'привет ';
      hint = 'Untick Auto-correct on Space in the tray menu. Type ghbdtn then Space: nothing may change. Then press Pause: it becomes привет. Tick the option again afterwards.' }
 )

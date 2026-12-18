@@ -99,7 +99,7 @@ the same Δ, thresholds, length margins and "must be a word" guard decide every 
 | *none* | pause / resume (`toggle-pause`) | optional |
 
 **Tray menu:** Pause / Resume · **Auto-correct on Space** (off = only the hotkeys convert; the verdict is still computed) ·
-**Sound on auto-correct** · **Hotkeys...** · Reload · Debug mode · Exit. The two toggles last until the next *Reload* or restart;
+**Sound on auto-correct** · **Hotkeys...** · **Start with Windows** · Reload · Debug mode · Exit. The two toggles last until the next *Reload* or restart;
 their start values are `general.auto_correct` and `feedback.sound` in `config.toml`.
 
 **Hotkeys... dialog.** Click a box and press the combination. *Clear* disables an action, *Defaults* restores the list, *Save*
@@ -127,6 +127,12 @@ settings and show the error.
 5. A key press, a mouse click or a focus change while it waits cancels the action and restores the clipboard.
 6. For the Alt hotkeys an unassigned key (`0xE8`) is pressed while Alt is down, so the program does not see a bare Alt tap and
    open its menu bar (the same trick AutoHotkey uses).
+
+**Apps with a built-in terminal (Claude desktop app, Cursor, Windsurf):** from outside, the terminal pane is an ordinary text
+box, so the selection hotkeys would press `Ctrl+C` there and interrupt the running command. They are therefore blocked by program
+name: `[exclude] selection_processes` in `config.toml` (default `claude.exe`, `cursor.exe`, `windsurf.exe`). Automatic correction
+and plain paste are not affected. Remove a program from that list only if you never use its terminal pane. The same
+list makes the failure notification name the processes involved, so a mismatch is easy to diagnose.
 
 **Not available:** selection actions in the console (`cmd`, PowerShell/PSReadLine, Windows Terminal - LayoutFix has a helper
 script for classic consoles; here they refuse to run in any terminal even if you remove it from the exclusion list, because the
@@ -254,6 +260,15 @@ log-likelihood within 5e-4 nats. Measured worst case ≈ 5e-5 nats.
 
 ## Start at logon
 
+**From the tray menu (simplest):** right-click the icon → **Start with Windows**. A tick means it is on. This writes one value,
+`lmswitch`, to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (per user, no admin rights; *Settings → Apps → Startup*
+lists it too). The value is `"<this lmswitch.exe>" --config "<the config.toml it is running with>"`, so it keeps working from a
+folder with spaces and starts with the same settings. If you move the program, untick and tick again to refresh the path.
+If you switch it off in *Settings → Apps → Startup* or Task Manager, Windows keeps the entry but marks it disabled; the menu
+reads that mark, so the tick goes away, and ticking again re-enables it. If the Task Scheduler task below already exists, the
+menu will not add a second entry and tells you how to remove the task first (the answer is looked up once at start-up, so a task
+created later is not noticed until the next start; a second copy at logon would simply exit, because only one instance can run).
+
 **Task Scheduler** (per-user, no admin needed; easiest):
 ```powershell
 .\scripts\install-startup.ps1            # creates a "lmswitch" task that starts at your logon
@@ -318,7 +333,7 @@ powershell -STA -File ..\scripts\manual-test.ps1
 
 | Layer | What it proves |
 |---|---|
-| 100 unit tests | key tables, word buffer and reset rules, decision rule + "must be a word" guard, config (incl. `hotkeys.txt` merge, atomic save, duplicate refusal), exceptions, `Core` state machine, **text tools** (layout conversion round-trips for every physical key, transliteration, case cycling), **hotkey bindings**, the chime WAV, the EN/RU icon glyphs |
+| 106 unit tests | key tables, word buffer and reset rules, decision rule + "must be a word" guard, config (incl. `hotkeys.txt` merge, atomic save, duplicate refusal), exceptions, `Core` state machine, **text tools** (layout conversion round-trips for every physical key, transliteration, case cycling), **hotkey bindings**, the chime WAV, the EN/RU icon glyphs, the autostart command line, registry helpers and the Windows "turned off in Startup settings" marker (on scratch keys, never the real `Run` key) |
 | keymap golden, PyTorch parity | one key table for Python and Rust; Rust int8 engine = PyTorch within 1e-4 nats |
 | `typing_sim` (12 tests) | a fake editor + a user + the real models/config/exceptions: **0 of 1,171** correctly typed words changed; URLs, passwords and commands untouched; wrong-layout sentences repaired; Pause undoes an automatic switch; 60,000 random key events never make `Core` delete more text than was typed |
 | 6 Win32 smoke tests (+1 opt-in) | layouts, process info, integrity-level rule, all six tray icons, clipboard backup is read-only (no hooks, no injection). The opt-in `clipboard_round_trip_restores_every_format` (`-- --ignored`) briefly writes the real clipboard and checks it comes back identical |
@@ -334,7 +349,7 @@ long words are repaired 99.5-100 % of the time. Fixing the leading words retroac
 
 ## What is verified, and what is not
 
-**Verified by tests and runs in this repo** (`cargo test`: 100 unit tests + keymap golden + parity + 12 typing-simulation tests + 6 Win32 smoke tests, all green):
+**Verified by tests and runs in this repo** (`cargo test`: 106 unit tests + keymap golden + parity + 12 typing-simulation tests + 6 Win32 smoke tests, all green):
 key tables (golden test against `keymap.tsv`), word-buffer and reset rules, the decision rule incl. the "must be a word" guard,
 the `Core` state machine for ~15 typing scenarios (auto-switch, undo, exceptions, Enter, window change…), config parsing,
 exceptions hot-reload, the int8 engine against PyTorch (worst difference 2e-5 / 9e-5 nats over ~490 strings, token ids
@@ -344,7 +359,7 @@ integrity-level rule, icon creation), `train/smoke_test.py` (whole pipeline on s
 
 **Not exercised automatically:** the live `WH_KEYBOARD_LL` hook → `SendInput` → layout-change round trip inside real
 applications, the tray menu, **the selection / clipboard hotkeys inside real programs, the Alt-menu masking, the Hotkeys dialog,
-the EN/RU tray icon following the layout, and the chime** (their pure logic and the clipboard backup/restore are tested; the
+the EN/RU tray icon following the layout, the chime, and the Start with Windows menu item** (their pure logic and the clipboard backup/restore are tested; the
 Windows side that talks to other programs is not), and the elevated-window guard against a real elevated window of the same user (only the integrity
 comparison itself and the "system process is refused" case are tested). All of that needs an interactive desktop and would
 type into whatever window has focus, so it has to be tried by hand. A 5-minute manual check:

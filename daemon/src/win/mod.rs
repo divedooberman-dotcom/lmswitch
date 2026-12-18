@@ -11,6 +11,7 @@
 //!   * the hook can never wedge the keyboard: a pending replacement expires after 500 ms.
 
 pub mod actions;
+pub mod autostart;
 pub mod clip;
 pub mod console;
 pub mod hotkeys_dialog;
@@ -61,6 +62,7 @@ const ID_EXIT: usize = 104;
 const ID_AUTO: usize = 105;
 const ID_SOUND: usize = 106;
 const ID_HOTKEYS: usize = 107;
+const ID_AUTOSTART: usize = 108;
 
 /// A decided replacement waits at most this long for the message loop to carry it out.
 const PENDING_TIMEOUT: Duration = Duration::from_millis(500);
@@ -267,6 +269,7 @@ impl App {
             owner: self.hwnd,
             en: self.en,
             ru: self.ru,
+            selection_blocked: self.core.cfg.selection_excluded.iter().cloned().collect(),
         });
         self.action_cancel = Some(job.cancel.clone());
         self.action = Some(job);
@@ -594,6 +597,7 @@ fn run_pending() {
         app.pending = None;
         if plan.kind == PlanKind::Auto && app.core.cfg.sound {
             sound::chime();
+            app.debug_line("  chime played (sound is on)");
         }
         app.core.after_replace(plan.target);
         app.settle = Some(Settle { tid: focus.tid, layout: plan.target, until: Instant::now() + SETTLE });
@@ -649,6 +653,17 @@ fn drive_action(hwnd: HWND) {
                 }
             });
         }
+    }
+}
+
+/// Tray menu -> Start with Windows.
+fn toggle_autostart() {
+    let cfg = with_app(|a| a.cfg_path.clone()).flatten();
+    match autostart::toggle(cfg.as_deref()) {
+        Ok(msg) => {
+            with_app(|a| a.balloon("lmswitch", &msg));
+        }
+        Err(e) => message_box("lmswitch - Start with Windows", &e),
     }
 }
 
@@ -742,6 +757,7 @@ fn reload_all() {
 }
 
 fn show_menu(hwnd: HWND) {
+    let autostart = autostart::state();
     let Some((paused, debug, status, auto, sound, dialog_open)) = with_app(|a| {
         (a.core.paused, a.debug, a.model_source.clone(), a.core.cfg.auto_correct, a.core.cfg.sound, a.settings_open)
     }) else {
@@ -760,6 +776,11 @@ fn show_menu(hwnd: HWND) {
         add(checked(auto), ID_AUTO, "Auto-correct on Space");
         add(checked(sound), ID_SOUND, "Sound on auto-correct");
         add(if dialog_open { MF_STRING | MF_GRAYED } else { MF_STRING }, ID_HOTKEYS, "Hotkeys...");
+        add(
+            if autostart == autostart::State::Off { MF_STRING } else { MF_STRING | MF_CHECKED },
+            ID_AUTOSTART,
+            "Start with Windows",
+        );
         add(MF_STRING, ID_RELOAD, "Reload config && exceptions");
         add(if debug { MF_STRING | MF_CHECKED } else { MF_STRING }, ID_DEBUG, "Debug mode (console)");
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
@@ -844,9 +865,18 @@ fn handle_message(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Optio
                     });
                 }
                 ID_SOUND => {
-                    with_app(|a| a.core.cfg.sound = !a.core.cfg.sound);
+                    // Turning it on plays the chime once, like the volume slider does: an instant
+                    // way to hear whether the sound reaches the speakers.
+                    if with_app(|a| {
+                        a.core.cfg.sound = !a.core.cfg.sound;
+                        a.core.cfg.sound
+                    }) == Some(true)
+                    {
+                        sound::chime();
+                    }
                 }
                 ID_HOTKEYS => open_hotkeys(hwnd),
+                ID_AUTOSTART => toggle_autostart(),
                 ID_RELOAD => reload_all(),
                 ID_DEBUG => toggle_debug(),
                 ID_EXIT => unsafe {
@@ -999,6 +1029,7 @@ pub fn run(opts: Options) -> Result<(), String> {
             WINEVENT_OUTOFCONTEXT,
         );
         sound::warm_up();
+        autostart::refresh_task_cache();
         SetTimer(Some(hwnd), TIMER_TICK, 3000, None);
         SetTimer(Some(hwnd), TIMER_LAYOUT, LAYOUT_POLL_MS, None);
 

@@ -45,6 +45,10 @@ pub struct Config {
     pub layout_chord: Vec<u32>,
     /// Lower-cased executable names (`windowsterminal.exe`) where auto-switching is off.
     pub excluded: HashSet<String>,
+    /// Programs where the selection actions (which copy with Ctrl+C) never run, because they host
+    /// a terminal that looks like an ordinary text box from outside, and Ctrl+C there interrupts
+    /// the running program. Automatic correction is not affected.
+    pub selection_excluded: HashSet<String>,
     pub exceptions_file: PathBuf,
     /// Directory holding `en.bin` + `ru.bin`; `None` = use the models baked into the exe.
     pub models_dir: Option<PathBuf>,
@@ -56,6 +60,9 @@ pub const DEFAULT_EXCLUDED: [&str; 8] = [
     "WindowsTerminal.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "Code.exe", "KeePass.exe",
     "1Password.exe", "Bitwarden.exe",
 ];
+
+/// Electron-based apps with an embedded terminal (the Claude desktop app, Cursor, Windsurf).
+pub const DEFAULT_SELECTION_EXCLUDED: [&str; 3] = ["claude.exe", "cursor.exe", "windsurf.exe"];
 
 impl Default for Config {
     fn default() -> Self {
@@ -79,6 +86,7 @@ impl Default for Config {
             switch_method: SwitchMethod::Message,
             layout_chord: parse_chord("Alt+Shift").unwrap_or_default(),
             excluded: DEFAULT_EXCLUDED.iter().map(|s| s.to_ascii_lowercase()).collect(),
+            selection_excluded: DEFAULT_SELECTION_EXCLUDED.iter().map(|s| s.to_string()).collect(),
             exceptions_file: PathBuf::from("exceptions.txt"),
             models_dir: None,
             learn_exceptions_on_undo: false,
@@ -115,6 +123,10 @@ impl Config {
         self.case_hotkey = b.get(Action::Case);
         self.paste_plain_hotkey = b.get(Action::PastePlain);
         self.pause_hotkey = b.get(Action::TogglePause);
+    }
+
+    pub fn is_selection_excluded(&self, exe_name: &str) -> bool {
+        self.selection_excluded.contains(&exe_name.to_ascii_lowercase())
     }
 
     pub fn is_excluded(&self, exe_name: &str) -> bool {
@@ -174,6 +186,9 @@ impl Config {
 
         if let Some(list) = r.opt_string_list("exclude", "processes")? {
             c.excluded = list.iter().map(|s| s.to_ascii_lowercase()).collect();
+        }
+        if let Some(list) = r.opt_string_list("exclude", "selection_processes")? {
+            c.selection_excluded = list.iter().map(|s| s.to_ascii_lowercase()).collect();
         }
         c.exceptions_file = resolve(base_dir, &r.string("paths", "exceptions", "exceptions.txt")?);
         let models = r.string("paths", "models_dir", "")?;
@@ -371,8 +386,19 @@ mod tests {
         assert_eq!(c.switch_method, SwitchMethod::Hotkey);
         assert_eq!(c.layout_chord, vec![0x5B, 0x20]);
         assert!(c.is_excluded("notepad.exe") && !c.is_excluded("cmd.exe"));
+        assert!(c.is_selection_excluded("CLAUDE.EXE"), "defaults stay when the key is absent");
         assert_eq!(c.exceptions_file, base().join("lists/ex.txt"));
         assert_eq!(c.models_dir.unwrap(), PathBuf::from("C:/models"));
+    }
+
+    #[test]
+    fn selection_processes_can_be_replaced_or_emptied() {
+        let d = Config::default();
+        assert!(d.is_selection_excluded("Claude.exe") && d.is_selection_excluded("cursor.exe") && !d.is_selection_excluded("notepad.exe"));
+        let (c, _) = Config::parse("[exclude]\nselection_processes = [\"Foo.exe\"]", base()).unwrap();
+        assert!(c.is_selection_excluded("foo.exe") && !c.is_selection_excluded("claude.exe"));
+        let (c, _) = Config::parse("[exclude]\nselection_processes = []", base()).unwrap();
+        assert!(c.selection_excluded.is_empty());
     }
 
     #[test]

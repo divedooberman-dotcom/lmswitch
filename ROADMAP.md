@@ -13,8 +13,8 @@ they come from `cargo test` (incl. `tests/typing_sim.rs`), `train/evaluate.py` a
 | Safety | **0 of 1,171** correctly typed words changed in the typing simulation (EN 577, RU 447, mixed 147); URLs, passwords, commands untouched |
 | Repair | long words (4+ letters) typed on the wrong layout: **2 of 335** left garbled (EN), **0 of 317** (RU) |
 | Weak spot | a sentence that *starts* with a short word (`The`, `We`, `I'm`, `как`) keeps it garbled: only **45 %** (EN) / **61 %** (RU) of whole sentences come out fully right |
-| Tests | 100 unit · keymap golden · PyTorch parity · 12 typing-simulation · 6 Win32 smoke (+1 opt-in clipboard round-trip) · `--selftest` · pipeline smoke test |
-| **Not yet proven** | the live hook / `SendInput` / tray path on a real desktop, **and the new selection / clipboard hotkeys, Alt-menu masking, Hotkeys dialog, tray indicator and chime** (needs a human at a real keyboard: `scripts/manual-test.ps1`, 22 steps) |
+| Tests | 106 unit · keymap golden · PyTorch parity · 12 typing-simulation · 6 Win32 smoke (+1 opt-in clipboard round-trip) · `--selftest` · pipeline smoke test |
+| **Not yet proven** | the live hook / `SendInput` / tray path on a real desktop, **and the new selection / clipboard hotkeys, Alt-menu masking, Hotkeys dialog, tray indicator and chime** (needs a human at a real keyboard: `scripts/manual-test.ps1`, 23 steps) |
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Goal: one person has used it for a week without it ever corrupting text.
 
 | # | Item | Done when |
 |---|---|---|
-| 1.1 | Run the guided live test (`scripts/manual-test.ps1`, with `--config scripts\manual-test.config.toml`) on Windows 11 and fix what breaks | all 22 steps pass; results noted in README |
+| 1.1 | Run the guided live test (`scripts/manual-test.ps1`, with `--config scripts\manual-test.config.toml`) on Windows 11 and fix what breaks | all 23 steps pass; results noted in README |
 | 1.2 | Application matrix by hand: Notepad, Word, Outlook, Edge/Chrome text fields, Teams, WhatsApp Desktop, RDP client, VS Code (excluded) | a table of ✔ / ✘ / "needs `message+hotkey`" per app in README |
 | 1.3 | Caps Lock: today read with `GetKeyState` from the hook thread, which can be stale | step 6 of the live test passes; if it flakes, track the toggle ourselves from the hook |
 | 1.4 | Elevated windows: the integrity-level guard has only been tested against a system process | test with an "Run as administrator" Notepad: no switching, Space still appears |
@@ -48,7 +48,7 @@ Goal: whole sentences repaired, not just the first long word.
 | # | Item |
 |---|---|
 | 3.1 | Installer (MSIX or winget manifest), per-user, no admin; uninstall removes the logon task |
-| 3.2 | Tray menu: *Start with Windows* toggle, *Open config*, *Open exceptions*, *About / version* (already there: Auto-correct, Sound, Hotkeys...) |
+| 3.2 | Tray menu: ~~*Start with Windows* toggle~~ **built** (Run-key entry; see README); still to do: *Open config*, *Open exceptions*, *About / version* (already there: Auto-correct, Sound, Hotkeys...) |
 | 3.3 | Per-app rules in `config.toml` by exe **and** window class/title (e.g. only browsers' address bar excluded) |
 | 3.4 | ~~Soft tick on an automatic switch~~ **built** (chime, toggle in the tray). Left: tray-icon flash, undo toast for 2 s |
 | 3.5 | Code signing so SmartScreen does not warn |
