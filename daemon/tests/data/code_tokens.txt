@@ -3,7 +3,7 @@ https://github.com/user/repo
 user@example.com
 P@ssw0rd!
 192.168.0.1
-C:\Users\ruslan\Documents
+C:\Users\user\Documents
 v1.2.3
 ssh -i key.pem root@10.0.0.1
 kubectl get pods -n kube-system
